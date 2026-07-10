@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict 7b8unqUe46Rx21M1cuatETjA2xQmnTUI1HXsyUTKtzqKsNczoDNceNGNN3PJMwK
+\restrict hCstRhZaINUjL6SEzpvr6pdJUczmXwv8LjGR0iKjkqkmafEPB5SgqffNqdVOVfp
 
 -- Dumped from database version 17.9 (Homebrew)
 -- Dumped by pg_dump version 17.9 (Homebrew)
@@ -42,7 +42,7 @@ SET default_table_access_method = heap;
 --
 
 CREATE TABLE public.categories (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     name character varying(100) NOT NULL,
     parent_category character varying(100)
 );
@@ -101,7 +101,7 @@ ALTER TABLE public.organization_sdgs OWNER TO ernarmyrzabek;
 --
 
 CREATE TABLE public.organizations (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     name character varying(255) NOT NULL,
     description text,
     email character varying(255) NOT NULL,
@@ -110,8 +110,8 @@ CREATE TABLE public.organizations (
     city character varying(100),
     organization_type character varying(100),
     offering_type character varying(100),
-    latitude numeric(9,6),
-    longitude numeric(9,6),
+    latitude double precision,
+    longitude double precision,
     logo_url character varying(255),
     linkedin character varying(255),
     status character varying(20) DEFAULT 'pending'::character varying,
@@ -150,7 +150,7 @@ ALTER SEQUENCE public.organizations_id_seq OWNED BY public.organizations.id;
 --
 
 CREATE TABLE public.sdgs (
-    id integer NOT NULL,
+    id bigint NOT NULL,
     name character varying(255) NOT NULL
 );
 
@@ -261,5 +261,5 @@ ALTER TABLE ONLY public.organization_sdgs
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 7b8unqUe46Rx21M1cuatETjA2xQmnTUI1HXsyUTKtzqKsNczoDNceNGNN3PJMwK
+\unrestrict hCstRhZaINUjL6SEzpvr6pdJUczmXwv8LjGR0iKjkqkmafEPB5SgqffNqdVOVfp
 
