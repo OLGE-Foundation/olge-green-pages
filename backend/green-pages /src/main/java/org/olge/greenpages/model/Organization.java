@@ -26,6 +26,8 @@ public class Organization {
     private String offeringType;
     private String logoUrl;
     private String linkedin;
+    private Double latitude;
+    private Double longitude;
 
     @Column(columnDefinition = "varchar(20) default 'pending'")
     private String status;
@@ -54,7 +56,10 @@ public class Organization {
     public String getCountry() {
         return country;
     }
-
+    public Double getLatitude() { return latitude; }
+    public void setLatitude(Double latitude) { this.latitude = latitude; }
+    public Double getLongitude() { return longitude; }
+    public void setLongitude(Double longitude) { this.longitude = longitude; }
     public String getCity() {
         return city;
     }
