@@ -29,7 +29,7 @@ public class OrganizationService {
     }
 
     public List<Organization> getApprovedOrganizations(){
-        return organizationRepository.findAll().stream().filter(org -> "approved".equals(org.getStatus()) ).toList();
+        return organizationRepository.findByStatus("approved");
     }
 
     public Organization submitOrganization(Organization organization){
@@ -64,8 +64,9 @@ public class OrganizationService {
     }
 
     public List<Organization> getPendingOrganizations(){
-        return organizationRepository.findAll().stream().filter(org -> "pending".equals(org.getStatus())).toList();
+        return organizationRepository.findByStatus("pending");
     }
+
     public Organization approveOrganization(Long id){
         Organization org=organizationRepository.findById(id).orElseThrow(() -> new RuntimeException("Organization not found"));
         org.setStatus("approved");

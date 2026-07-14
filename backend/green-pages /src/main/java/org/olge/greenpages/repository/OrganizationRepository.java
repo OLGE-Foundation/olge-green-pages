@@ -10,6 +10,9 @@ import java.util.List;
 
 @Repository
 public interface OrganizationRepository extends JpaRepository<Organization,Long> {
+
+    List<Organization> findByStatus(String status);
+
     @Query(value = """
     SELECT DISTINCT o.* FROM organizations o
     LEFT JOIN organization_categories oc ON oc.organization_id = o.id
