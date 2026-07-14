@@ -1,0 +1,70 @@
+export const COUNTRY_TO_REGION: Record<string, string> = {
+  'Kazakhstan': 'Central Asia',
+  'Uzbekistan': 'Central Asia',
+  'Kyrgyzstan': 'Central Asia',
+  'Tajikistan': 'Central Asia',
+  'Turkmenistan': 'Central Asia',
+
+  'Russia': 'Europe',
+  'Germany': 'Europe',
+  'France': 'Europe',
+  'United Kingdom': 'Europe',
+  'Spain': 'Europe',
+  'Italy': 'Europe',
+  'Netherlands': 'Europe',
+  'Poland': 'Europe',
+  'Sweden': 'Europe',
+  'Norway': 'Europe',
+  'Finland': 'Europe',
+  'Denmark': 'Europe',
+  'Switzerland': 'Europe',
+  'Austria': 'Europe',
+  'Belgium': 'Europe',
+  'Portugal': 'Europe',
+  'Greece': 'Europe',
+  'Ireland': 'Europe',
+  'Ukraine': 'Europe',
+
+  'United States': 'North America',
+  'Canada': 'North America',
+  'Mexico': 'North America',
+
+  'Brazil': 'South America',
+  'Argentina': 'South America',
+  'Chile': 'South America',
+  'Colombia': 'South America',
+  'Peru': 'South America',
+
+  'China': 'Asia',
+  'Japan': 'Asia',
+  'South Korea': 'Asia',
+  'India': 'Asia',
+  'Indonesia': 'Asia',
+  'Vietnam': 'Asia',
+  'Thailand': 'Asia',
+  'Malaysia': 'Asia',
+  'Singapore': 'Asia',
+  'Philippines': 'Asia',
+
+  'United Arab Emirates': 'Middle East',
+  'Saudi Arabia': 'Middle East',
+  'Qatar': 'Middle East',
+  'Israel': 'Middle East',
+  'Turkey': 'Middle East',
+  'Jordan': 'Middle East',
+
+  'South Africa': 'Africa',
+  'Nigeria': 'Africa',
+  'Kenya': 'Africa',
+  'Egypt': 'Africa',
+  'Morocco': 'Africa',
+  'Ghana': 'Africa',
+
+  'Australia': 'Oceania',
+  'New Zealand': 'Oceania',
+};
+
+export const REGIONS = [
+  'Central Asia', 'Europe', 'North America', 'South America',
+  'Asia', 'Middle East', 'Africa', 'Oceania'
+];

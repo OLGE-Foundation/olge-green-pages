@@ -9,7 +9,6 @@ export default function Navbar() {
       <div className="flex gap-6">
         <Link href="/" className="hover:underline">Map</Link>
         <Link href="/submit" className="hover:underline">Submit Listing</Link>
-        <Link href="/admin" className="hover:underline">Admin</Link>
       </div>
     </nav>
   );
