@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict hCstRhZaINUjL6SEzpvr6pdJUczmXwv8LjGR0iKjkqkmafEPB5SgqffNqdVOVfp
+\restrict zvnNES2Dp24fzENvgx0WxoMxuG7hpKer4lzJEt8jT8wSEelx1Gq7FsaaaihKgga
 
 -- Dumped from database version 17.9 (Homebrew)
 -- Dumped by pg_dump version 17.9 (Homebrew)
@@ -77,8 +77,8 @@ ALTER SEQUENCE public.categories_id_seq OWNED BY public.categories.id;
 --
 
 CREATE TABLE public.organization_categories (
-    organization_id integer NOT NULL,
-    category_id integer NOT NULL
+    organization_id bigint NOT NULL,
+    category_id bigint NOT NULL
 );
 
 
@@ -89,8 +89,8 @@ ALTER TABLE public.organization_categories OWNER TO ernarmyrzabek;
 --
 
 CREATE TABLE public.organization_sdgs (
-    organization_id integer NOT NULL,
-    sdg_id integer NOT NULL
+    organization_id bigint NOT NULL,
+    sdg_id bigint NOT NULL
 );
 
 
@@ -117,7 +117,10 @@ CREATE TABLE public.organizations (
     status character varying(20) DEFAULT 'pending'::character varying,
     created_at timestamp without time zone DEFAULT now(),
     updated_at timestamp without time zone DEFAULT now(),
-    location public.geometry(Point,4326)
+    location public.geometry(Point,4326),
+    contact_person character varying(255),
+    social_media character varying(255),
+    category_name character varying(255)
 );
 
 
@@ -158,6 +161,40 @@ CREATE TABLE public.sdgs (
 ALTER TABLE public.sdgs OWNER TO ernarmyrzabek;
 
 --
+-- Name: search_logs; Type: TABLE; Schema: public; Owner: ernarmyrzabek
+--
+
+CREATE TABLE public.search_logs (
+    id bigint NOT NULL,
+    query character varying(255) NOT NULL,
+    created_at timestamp without time zone
+);
+
+
+ALTER TABLE public.search_logs OWNER TO ernarmyrzabek;
+
+--
+-- Name: search_logs_id_seq; Type: SEQUENCE; Schema: public; Owner: ernarmyrzabek
+--
+
+CREATE SEQUENCE public.search_logs_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+
+ALTER SEQUENCE public.search_logs_id_seq OWNER TO ernarmyrzabek;
+
+--
+-- Name: search_logs_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: ernarmyrzabek
+--
+
+ALTER SEQUENCE public.search_logs_id_seq OWNED BY public.search_logs.id;
+
+
+--
 -- Name: categories id; Type: DEFAULT; Schema: public; Owner: ernarmyrzabek
 --
 
@@ -169,6 +206,13 @@ ALTER TABLE ONLY public.categories ALTER COLUMN id SET DEFAULT nextval('public.c
 --
 
 ALTER TABLE ONLY public.organizations ALTER COLUMN id SET DEFAULT nextval('public.organizations_id_seq'::regclass);
+
+
+--
+-- Name: search_logs id; Type: DEFAULT; Schema: public; Owner: ernarmyrzabek
+--
+
+ALTER TABLE ONLY public.search_logs ALTER COLUMN id SET DEFAULT nextval('public.search_logs_id_seq'::regclass);
 
 
 --
@@ -209,6 +253,14 @@ ALTER TABLE ONLY public.organizations
 
 ALTER TABLE ONLY public.sdgs
     ADD CONSTRAINT sdgs_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: search_logs search_logs_pkey; Type: CONSTRAINT; Schema: public; Owner: ernarmyrzabek
+--
+
+ALTER TABLE ONLY public.search_logs
+    ADD CONSTRAINT search_logs_pkey PRIMARY KEY (id);
 
 
 --
@@ -261,5 +313,5 @@ ALTER TABLE ONLY public.organization_sdgs
 -- PostgreSQL database dump complete
 --
 
-\unrestrict hCstRhZaINUjL6SEzpvr6pdJUczmXwv8LjGR0iKjkqkmafEPB5SgqffNqdVOVfp
+\unrestrict zvnNES2Dp24fzENvgx0WxoMxuG7hpKer4lzJEt8jT8wSEelx1Gq7FsaaaihKgga
 
