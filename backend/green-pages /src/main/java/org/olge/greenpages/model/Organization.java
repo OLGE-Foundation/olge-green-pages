@@ -3,6 +3,11 @@ package org.olge.greenpages.model;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.JoinColumn;
 
 @Entity
 @Table(name="organizations")
@@ -26,6 +31,36 @@ public class Organization {
     private String offeringType;
     private String logoUrl;
     private String linkedin;
+    private String contactPerson;
+    private String socialMedia;
+
+    @ManyToMany
+    @JoinTable(
+            name = "organization_categories",
+            joinColumns = @JoinColumn(name = "organization_id"),
+            inverseJoinColumns = @JoinColumn(name = "category_id")
+    )
+    private List<Category> categories = new ArrayList<>();
+
+    @ManyToMany
+    @JoinTable(
+            name = "organization_sdgs",
+            joinColumns = @JoinColumn(name = "organization_id"),
+            inverseJoinColumns = @JoinColumn(name = "sdg_id")
+    )
+    private List<Sdg> sdgs = new ArrayList<>();
+
+    // Не сохраняются в БД — просто "мостик" чтобы Jackson принял categoryId/sdgIds из JSON тела запроса
+    @Transient
+    private Long categoryId;
+
+    @Transient
+    private List<Long> additionalCategoryIds = new ArrayList<>();
+
+    @Transient
+    private List<Long> sdgIds = new ArrayList<>();
+
+    private String categoryName;
     private Double latitude;
     private Double longitude;
 
@@ -44,15 +79,30 @@ public class Organization {
     public String getName(){return name;}
     public void setName(String name){this.name=name;}
     public String getEmail(){return email;}
+    public List<Category> getCategories() { return categories; }
+    public void setCategories(List<Category> categories) { this.categories = categories; }
+
+    public List<Sdg> getSdgs() { return sdgs; }
+    public void setSdgs(List<Sdg> sdgs) { this.sdgs = sdgs; }
+
+    public Long getCategoryId() { return categoryId; }
+    public void setCategoryId(Long categoryId) { this.categoryId = categoryId; }
+
+    public List<Long> getSdgIds() { return sdgIds; }
+    public void setSdgIds(List<Long> sdgIds) { this.sdgIds = sdgIds; }
 
     public String getDescription() {
         return description;
     }
-
+    public String getCategoryName() { return categoryName; }
+    public void setCategoryName(String categoryName) { this.categoryName = categoryName; }
     public String getWebsite() {
         return website;
     }
-
+    public String getSocialMedia() { return socialMedia; }
+    public void setSocialMedia(String socialMedia) { this.socialMedia = socialMedia; }
+    public String getContactPerson() { return contactPerson; }
+    public void setContactPerson(String contactPerson) { this.contactPerson = contactPerson; }
     public String getCountry() {
         return country;
     }
@@ -139,5 +189,7 @@ public class Organization {
     public void setStatus(String status) {
         this.status = status;
     }
+    public List<Long> getAdditionalCategoryIds() { return additionalCategoryIds; }
+    public void setAdditionalCategoryIds(List<Long> additionalCategoryIds) { this.additionalCategoryIds = additionalCategoryIds; }
 
 }

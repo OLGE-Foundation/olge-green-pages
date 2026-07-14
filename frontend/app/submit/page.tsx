@@ -22,6 +22,7 @@ interface Sdg {
   id: number;
   name: string;
 }
+
 export default function SubmitPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [sdgs, setSdgs] = useState<Sdg[]>([]);
@@ -33,16 +34,18 @@ export default function SubmitPage() {
     linkedin: '', contactPerson: '', logoUrl: '', socialMedia: ''
   });
   const [submitted, setSubmitted] = useState(false);
+  const [honeypot, setHoneypot] = useState(''); // ловушка для ботов — человек это поле не видит
 
-useEffect(() => {
-  fetch('http://localhost:8080/api/categories')
-    .then(res => res.json())
-    .then(data => setCategories(data));
-  
-  fetch('http://localhost:8080/api/sdgs')
-    .then(res => res.json())
-    .then(data => setSdgs(data));
-}, []);
+  useEffect(() => {
+    fetch('http://localhost:8080/api/categories')
+      .then(res => res.json())
+      .then(data => setCategories(data));
+
+    fetch('http://localhost:8080/api/sdgs')
+      .then(res => res.json())
+      .then(data => setSdgs(data));
+  }, []);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const location = `${formData.city}, ${formData.country}`;
@@ -57,29 +60,33 @@ useEffect(() => {
       longitude = parseFloat(geoData[0].lon);
     }
     const res = await fetch('http://localhost:8080/api/organizations', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({
-    ...formData,
-    categoryId: formData.categoryId ? Number(formData.categoryId) : null,
-    additionalCategoryIds: additionalCategoryIds,
-    sdgIds: selectedSdgs,
-    latitude,
-    longitude,
-  }),
-});
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        ...formData,
+        categoryId: formData.categoryId ? Number(formData.categoryId) : null,
+        additionalCategoryIds: additionalCategoryIds,
+        sdgIds: selectedSdgs,
+        latitude,
+        longitude,
+        website_confirm: honeypot,
+      }),
+    });
     if (res.ok) setSubmitted(true);
   };
+
   const toggleSdg = (id: number) => {
-  setSelectedSdgs(prev =>
-    prev.includes(id) ? prev.filter(s => s !== id) : [...prev, id]
-  );
-};
-const toggleAdditionalCategory = (id: number) => {
-  setAdditionalCategoryIds(prev =>
-    prev.includes(id) ? prev.filter(c => c !== id) : [...prev, id]
-  );
-};
+    setSelectedSdgs(prev =>
+      prev.includes(id) ? prev.filter(s => s !== id) : [...prev, id]
+    );
+  };
+
+  const toggleAdditionalCategory = (id: number) => {
+    setAdditionalCategoryIds(prev =>
+      prev.includes(id) ? prev.filter(c => c !== id) : [...prev, id]
+    );
+  };
+
   if (submitted) return (
     <main className="min-h-screen p-8">
       <div className="max-w-lg mx-auto text-center">
@@ -94,6 +101,19 @@ const toggleAdditionalCategory = (id: number) => {
       <div className="max-w-lg mx-auto">
         <h1 className="text-2xl font-bold text-green-700 mb-6">Submit Your Organization</h1>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+
+          {/* Honeypot — ловушка для ботов, человек её не видит и не должен трогать */}
+          <input
+            type="text"
+            name="website_confirm"
+            value={honeypot}
+            onChange={e => setHoneypot(e.target.value)}
+            style={{ position: 'absolute', left: '-9999px' }}
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+          />
+
           <input required placeholder="Organization Name" className="border p-2 rounded"
             value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} />
           <input required type="email" placeholder="Email" className="border p-2 rounded"
@@ -118,6 +138,7 @@ const toggleAdditionalCategory = (id: number) => {
             <option value="">Select Offering Type</option>
             {OFFERING_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
           </select>
+
           <select className="border p-2 rounded" value={formData.categoryId}
             onChange={e => setFormData({...formData, categoryId: e.target.value})}>
             <option value="">Select Category</option>
@@ -125,48 +146,53 @@ const toggleAdditionalCategory = (id: number) => {
               <option key={c.id} value={c.id}>{c.parentCategory} → {c.name}</option>
             ))}
           </select>
-            <div className="border rounded p-3">
-  <p className="text-sm text-gray-600 mb-2">Additional Categories (optional — select any more that apply):</p>
-  <div className="flex flex-col gap-1 max-h-48 overflow-y-auto">
-    {categories
-      .filter(c => String(c.id) !== formData.categoryId)
-      .map(cat => (
-        <label key={cat.id} className="flex items-center gap-2 text-sm cursor-pointer">
-          <input
-            type="checkbox"
-            checked={additionalCategoryIds.includes(cat.id)}
-            onChange={() => toggleAdditionalCategory(cat.id)}
-          />
-          {cat.parentCategory} → {cat.name}
-        </label>
-      ))}
-  </div>
-</div>
+
+          <div className="border rounded p-3">
+            <p className="text-sm text-gray-600 mb-2">Additional Categories (optional — select any more that apply):</p>
+            <div className="flex flex-col gap-1 max-h-48 overflow-y-auto">
+              {categories
+                .filter(c => String(c.id) !== formData.categoryId)
+                .map(cat => (
+                  <label key={cat.id} className="flex items-center gap-2 text-sm cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={additionalCategoryIds.includes(cat.id)}
+                      onChange={() => toggleAdditionalCategory(cat.id)}
+                    />
+                    {cat.parentCategory} → {cat.name}
+                  </label>
+                ))}
+            </div>
+          </div>
+
           <input placeholder="LinkedIn URL (optional)" className="border p-2 rounded"
-  value={formData.linkedin} onChange={e => setFormData({...formData, linkedin: e.target.value})} />
+            value={formData.linkedin} onChange={e => setFormData({...formData, linkedin: e.target.value})} />
 
-<input placeholder="Contact Person (optional)" className="border p-2 rounded"
-  value={formData.contactPerson} onChange={e => setFormData({...formData, contactPerson: e.target.value})} />
-  <input placeholder="Logo URL (optional)" className="border p-2 rounded"
-  value={formData.logoUrl} onChange={e => setFormData({...formData, logoUrl: e.target.value})} />
+          <input placeholder="Contact Person (optional)" className="border p-2 rounded"
+            value={formData.contactPerson} onChange={e => setFormData({...formData, contactPerson: e.target.value})} />
 
-<input placeholder="Social Media Links (optional)" className="border p-2 rounded"
-  value={formData.socialMedia} onChange={e => setFormData({...formData, socialMedia: e.target.value})} />
-  <div className="border rounded p-3">
-  <p className="text-sm text-gray-600 mb-2">SDGs (optional — select all that apply):</p>
-  <div className="flex flex-col gap-1">
-    {sdgs.map(sdg => (
-      <label key={sdg.id} className="flex items-center gap-2 text-sm cursor-pointer">
-        <input
-          type="checkbox"
-          checked={selectedSdgs.includes(sdg.id)}
-          onChange={() => toggleSdg(sdg.id)}
-        />
-        {sdg.id}. {sdg.name}
-      </label>
-    ))}
-  </div>
-</div>
+          <input placeholder="Logo URL (optional)" className="border p-2 rounded"
+            value={formData.logoUrl} onChange={e => setFormData({...formData, logoUrl: e.target.value})} />
+
+          <input placeholder="Social Media Links (optional)" className="border p-2 rounded"
+            value={formData.socialMedia} onChange={e => setFormData({...formData, socialMedia: e.target.value})} />
+
+          <div className="border rounded p-3">
+            <p className="text-sm text-gray-600 mb-2">SDGs (optional — select all that apply):</p>
+            <div className="flex flex-col gap-1">
+              {sdgs.map(sdg => (
+                <label key={sdg.id} className="flex items-center gap-2 text-sm cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={selectedSdgs.includes(sdg.id)}
+                    onChange={() => toggleSdg(sdg.id)}
+                  />
+                  {sdg.id}. {sdg.name}
+                </label>
+              ))}
+            </div>
+          </div>
+
           <button type="submit" className="bg-green-700 text-white p-2 rounded hover:bg-green-800">
             Submit Listing
           </button>
