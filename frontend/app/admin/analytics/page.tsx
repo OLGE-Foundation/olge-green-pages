@@ -17,7 +17,7 @@ interface SearchQuery {
 }
 
 const MONTH_NAMES = ['January','February','March','April','May','June',
-  'July','August','September','October','November','December'];
+'July','August','September','October','November','December'];
 
 function formatMonthKey(key: string) {
   const [year, month] = key.split('-');
@@ -29,7 +29,7 @@ export default function AnalyticsPage() {
   const [topQueries, setTopQueries] = useState<SearchQuery[]>([]);
 
   useEffect(() => {
-    fetch('http://localhost:8080/api/organizations')
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/organizations`)
       .then(res => res.json())
       .then((orgs: any[]) => {
         const byCountry: Record<string, number> = {};
@@ -63,7 +63,7 @@ export default function AnalyticsPage() {
         setData({ total: orgs.length, byCountry, byStatus, byCategory, bySdg, byMonth });
       });
 
-    fetch('http://localhost:8080/api/search-logs/top')
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/search-logs/top`)
       .then(res => res.json())
       .then(data => setTopQueries(data));
   }, []);

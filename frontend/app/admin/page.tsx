@@ -18,7 +18,7 @@ export default function AdminPage() {
   const [editData, setEditData] = useState<Partial<Organization>>({});
 
   const fetchPending = async () => {
-    const res = await fetch('http://localhost:8080/api/organizations/pending');
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/organizations/pending`);
     const data = await res.json();
     setOrganizations(data);
   };
@@ -26,22 +26,22 @@ export default function AdminPage() {
   useEffect(() => { fetchPending(); }, []);
 
   const approve = async (id: number) => {
-    await fetch(`http://localhost:8080/api/organizations/${id}/approve`, { method: 'PUT' });
+    await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/organizations/${id}/approve`, { method: 'PUT' });
     fetchPending();
   };
 
   const reject = async (id: number) => {
-    await fetch(`http://localhost:8080/api/organizations/${id}/reject`, { method: 'PUT' });
+    await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/organizations/${id}/reject`, { method: 'PUT' });
     fetchPending();
   };
 
   const remove = async (id: number) => {
-    await fetch(`http://localhost:8080/api/organizations/${id}`, { method: 'DELETE' });
+    await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/organizations/${id}`, { method: 'DELETE' });
     fetchPending();
   };
 
   const saveEdit = async (id: number) => {
-    await fetch(`http://localhost:8080/api/organizations/${id}`, {
+    await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/organizations/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(editData),

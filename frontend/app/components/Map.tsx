@@ -52,9 +52,11 @@ export default function Map({ search, country, city, organizationType, offeringT
     if (categoryId) params.append('categoryId', categoryId);
     if (sdgId) params.append('sdgId', sdgId);
 
-    const url = params.toString()
-      ? `http://localhost:8080/api/organizations/search?${params}`
-      : `http://localhost:8080/api/organizations`;
+    const API_URL = process.env.NEXT_PUBLIC_API_URL;
+
+const url = params.toString()
+  ? `${API_URL}/api/organizations/search?${params}`
+  : `${API_URL}/api/organizations`;
 
     fetch(url)
       .then(res => res.json())
@@ -137,6 +139,7 @@ export default function Map({ search, country, city, organizationType, offeringT
 
   return (
     <div style={{ position: 'relative' }}>
+
       <div style={{
         position: 'absolute', top: 10, left: 10, zIndex: 1000,
         display: 'flex', gap: '4px'

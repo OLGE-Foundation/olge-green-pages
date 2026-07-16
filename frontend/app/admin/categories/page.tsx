@@ -15,7 +15,7 @@ export default function CategoriesAdminPage() {
   const [newCategory, setNewCategory] = useState({ name: '', parentCategory: '' });
 
   const fetchCategories = async () => {
-    const res = await fetch('http://localhost:8080/api/categories');
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/categories`);
     const data = await res.json();
     setCategories(data);
   };
@@ -24,7 +24,7 @@ export default function CategoriesAdminPage() {
 
   const createCategory = async () => {
     if (!newCategory.name.trim()) return;
-    await fetch('http://localhost:8080/api/categories', {
+    await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/categories`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(newCategory),
@@ -34,7 +34,7 @@ export default function CategoriesAdminPage() {
   };
 
   const saveEdit = async (id: number) => {
-    await fetch(`http://localhost:8080/api/categories/${id}`, {
+    await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/categories/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(editData),
@@ -45,7 +45,7 @@ export default function CategoriesAdminPage() {
 
   const remove = async (id: number) => {
     if (!confirm('Delete this category? This cannot be undone.')) return;
-    await fetch(`http://localhost:8080/api/categories/${id}`, { method: 'DELETE' });
+    await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/categories/${id}`, { method: 'DELETE' });
     fetchCategories();
   };
 

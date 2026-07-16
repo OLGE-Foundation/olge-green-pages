@@ -37,11 +37,11 @@ export default function SubmitPage() {
   const [honeypot, setHoneypot] = useState(''); // ловушка для ботов — человек это поле не видит
 
   useEffect(() => {
-    fetch('http://localhost:8080/api/categories')
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/categories`)
       .then(res => res.json())
       .then(data => setCategories(data));
 
-    fetch('http://localhost:8080/api/sdgs')
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/sdgs`)
       .then(res => res.json())
       .then(data => setSdgs(data));
   }, []);
@@ -59,7 +59,7 @@ export default function SubmitPage() {
       latitude = parseFloat(geoData[0].lat);
       longitude = parseFloat(geoData[0].lon);
     }
-    const res = await fetch('http://localhost:8080/api/organizations', {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/organizations`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({

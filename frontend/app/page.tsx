@@ -41,11 +41,11 @@ export default function Home() {
   const [sdgs, setSdgs] = useState<Sdg[]>([]);
 
   useEffect(() => {
-    fetch('http://localhost:8080/api/categories')
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/categories`)
       .then(res => res.json())
       .then(data => setCategories(data));
 
-    fetch('http://localhost:8080/api/sdgs')
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/sdgs`)
       .then(res => res.json())
       .then(data => setSdgs(data));
   }, []);
@@ -80,13 +80,13 @@ export default function Home() {
           {sdgs.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
         </select>
         <select className="border rounded p-2 w-48" value={region}
-  onChange={e => setRegion(e.target.value)}>
-  <option value="">All Regions</option>
-  {REGIONS.map(r => <option key={r} value={r}>{r}</option>)}
-</select>
+          onChange={e => setRegion(e.target.value)}>
+          <option value="">All Regions</option>
+          {REGIONS.map(r => <option key={r} value={r}>{r}</option>)}
+        </select>
       </div>
       <Map search={search} country={country} city={city} organizationType={organizationType}
-  offeringType={offeringType} categoryId={categoryId} sdgId={sdgId} region={region} />
+        offeringType={offeringType} categoryId={categoryId} sdgId={sdgId} region={region} />
     </main>
   );
 }
