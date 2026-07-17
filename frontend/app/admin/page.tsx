@@ -61,13 +61,13 @@ export default function AdminPage() {
             <div key={org.id} className="border rounded p-4">
               {editingId === org.id ? (
                 <div className="flex flex-col gap-2">
-                  <input className="border p-2 rounded" value={editData.name || ''}
+                  <input aria-label="Name" className="border p-2 rounded" value={editData.name || ''}
                     onChange={e => setEditData({...editData, name: e.target.value})} placeholder="Name" />
-                  <input className="border p-2 rounded" value={editData.email || ''}
+                  <input aria-label="Email" className="border p-2 rounded" value={editData.email || ''}
                     onChange={e => setEditData({...editData, email: e.target.value})} placeholder="Email" />
-                  <input className="border p-2 rounded" value={editData.country || ''}
+                  <input aria-label="Country" className="border p-2 rounded" value={editData.country || ''}
                     onChange={e => setEditData({...editData, country: e.target.value})} placeholder="Country" />
-                  <textarea className="border p-2 rounded" value={editData.description || ''}
+                  <textarea aria-label="Description" className="border p-2 rounded" value={editData.description || ''}
                     onChange={e => setEditData({...editData, description: e.target.value})} placeholder="Description" />
                   <div className="flex gap-2">
                     <button onClick={() => saveEdit(org.id)}
