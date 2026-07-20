@@ -69,7 +69,7 @@ const url = params.toString()
   }, [search, country,city, organizationType, offeringType, categoryId, region, sdgId]);
 
   useEffect(() => {
-    if (organizations.length === 0) return;
+    //if (organizations.length === 0) return;
 
     let mapInstance: any;
 
@@ -89,9 +89,15 @@ const url = params.toString()
       mapInstance = L.map('map').setView([20, 0], 2);
       mapInstanceRef.current = mapInstance;
 
+      // Пересчитываем размер карты через долю секунды —
+      // на случай если flex-вёрстка ещё не успела досчитать высоту
+      setTimeout(() => mapInstance.invalidateSize(), 100);
+
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '© OpenStreetMap contributors'
-      }).addTo(mapInstance);
+  attribution: '© OpenStreetMap contributors'
+}).addTo(mapInstance);
+
+mapInstance.attributionControl.setPrefix(false);
 
       organizations.forEach(org => {
         if (org.latitude && org.longitude) {
@@ -138,8 +144,7 @@ const url = params.toString()
   };
 
   return (
-    <div style={{ position: 'relative' }}>
-
+<div style={{ position: 'relative', height: '100%' }}>
       <div style={{
         position: 'absolute', top: 10, left: 10, zIndex: 1000,
         display: 'flex', gap: '4px'
@@ -160,7 +165,6 @@ const url = params.toString()
           {locationSearching ? '...' : 'Go'}
         </button>
       </div>
-      <div id="map" style={{ height: '600px', width: '100%' }} />
-    </div>
+<div id="map" style={{ height: '100%', width: '100%' }} />    </div>
   );
 }

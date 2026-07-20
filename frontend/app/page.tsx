@@ -27,6 +27,7 @@ interface Sdg {
   name: string;
 }
 
+const fieldStyle = "field";
 export default function Home() {
   const [search, setSearch] = useState('');
   const [country, setCountry] = useState('');
@@ -51,42 +52,43 @@ export default function Home() {
   }, []);
 
   return (
-    <main className="min-h-screen">
-      <div className="bg-white p-4 flex flex-wrap gap-3 shadow-sm">
-        <input placeholder="Search organizations..." className="border rounded p-2 flex-1 min-w-48"
+    <main className="flex-1 flex flex-col">
+      <div className="bg-[#f0fdf4] p-4 flex flex-wrap gap-3 shadow-sm border-b border-green-100">
+        <input placeholder="Search organizations..." className={`${fieldStyle} flex-1 min-w-48`}
           value={search} onChange={e => setSearch(e.target.value)} />
-        <input placeholder="Filter by country..." className="border rounded p-2 w-48"
+        <input placeholder="Filter by country..." className={`${fieldStyle} w-48`}
           value={country} onChange={e => setCountry(e.target.value)} />
-        <input placeholder="Filter by city..." className="border rounded p-2 w-48"
+        <input placeholder="Filter by city..." className={`${fieldStyle} w-48`}
           value={city} onChange={e => setCity(e.target.value)} />
-        <select className="border rounded p-2 w-48" value={organizationType}
+        <select className={`${fieldStyle} w-48`} value={organizationType}
           onChange={e => setOrganizationType(e.target.value)}>
           <option value="">All Types</option>
           {ORGANIZATION_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
         </select>
-        <select className="border rounded p-2 w-48" value={offeringType}
+        <select className={`${fieldStyle} w-48`} value={offeringType}
           onChange={e => setOfferingType(e.target.value)}>
           <option value="">All Offerings</option>
           {OFFERING_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
         </select>
-        <select className="border rounded p-2 w-48" value={categoryId}
+        <select className={`${fieldStyle} w-48`} value={categoryId}
           onChange={e => setCategoryId(e.target.value)}>
           <option value="">All Categories</option>
           {categories.map(c => <option key={c.id} value={c.id}>{c.parentCategory} → {c.name}</option>)}
         </select>
-        <select className="border rounded p-2 w-48" value={sdgId}
+        <select className={`${fieldStyle} w-48`} value={sdgId}
           onChange={e => setSdgId(e.target.value)}>
           <option value="">All SDGs</option>
           {sdgs.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
         </select>
-        <select className="border rounded p-2 w-48" value={region}
+        <select className={`${fieldStyle} w-48`} value={region}
           onChange={e => setRegion(e.target.value)}>
           <option value="">All Regions</option>
           {REGIONS.map(r => <option key={r} value={r}>{r}</option>)}
         </select>
       </div>
-      <Map search={search} country={country} city={city} organizationType={organizationType}
-        offeringType={offeringType} categoryId={categoryId} sdgId={sdgId} region={region} />
+<div style={{ height: 'calc(100vh - 160px)' }}>        <Map search={search} country={country} city={city} organizationType={organizationType}
+          offeringType={offeringType} categoryId={categoryId} sdgId={sdgId} region={region} />
+      </div>
     </main>
   );
 }

@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict zvnNES2Dp24fzENvgx0WxoMxuG7hpKer4lzJEt8jT8wSEelx1Gq7FsaaaihKgga
+\restrict ufgoD0NUE2Ig06uydoBQ6iMRkaBJxSKzl3QKYL0bZ4jsXwoMuDtecmp8Gn7ZtkY
 
 -- Dumped from database version 17.9 (Homebrew)
 -- Dumped by pg_dump version 17.9 (Homebrew)
@@ -313,5 +313,5 @@ ALTER TABLE ONLY public.organization_sdgs
 -- PostgreSQL database dump complete
 --
 
-\unrestrict zvnNES2Dp24fzENvgx0WxoMxuG7hpKer4lzJEt8jT8wSEelx1Gq7FsaaaihKgga
+\unrestrict ufgoD0NUE2Ig06uydoBQ6iMRkaBJxSKzl3QKYL0bZ4jsXwoMuDtecmp8Gn7ZtkY
 

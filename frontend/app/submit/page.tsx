@@ -34,7 +34,7 @@ export default function SubmitPage() {
     linkedin: '', contactPerson: '', logoUrl: '', socialMedia: ''
   });
   const [submitted, setSubmitted] = useState(false);
-  const [honeypot, setHoneypot] = useState(''); // ловушка для ботов — человек это поле не видит
+  const [honeypot, setHoneypot] = useState('');
 
   useEffect(() => {
     fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/categories`)
@@ -89,8 +89,8 @@ export default function SubmitPage() {
 
   if (submitted) return (
     <main className="min-h-screen p-8">
-      <div className="max-w-lg mx-auto text-center">
-        <h1 className="text-2xl font-bold text-green-700 mb-4">Thank you!</h1>
+      <div className="max-w-lg mx-auto text-center card">
+        <h1 className="display text-2xl font-bold mb-4" style={{ color: 'var(--forest)' }}>Thank you!</h1>
         <p className="text-gray-600">Your listing has been submitted for review.</p>
       </div>
     </main>
@@ -99,10 +99,9 @@ export default function SubmitPage() {
   return (
     <main className="min-h-screen p-8">
       <div className="max-w-lg mx-auto">
-        <h1 className="text-2xl font-bold text-green-700 mb-6">Submit Your Organization</h1>
+        <h1 className="display text-2xl font-bold mb-6" style={{ color: 'var(--forest)' }}>Submit Your Organization</h1>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
 
-          {/* Honeypot — ловушка для ботов, человек её не видит и не должен трогать */}
           <input
             type="text"
             name="website_confirm"
@@ -114,32 +113,32 @@ export default function SubmitPage() {
             aria-hidden="true"
           />
 
-          <input required aria-label="Organization Name" placeholder="Organization Name" className="border p-2 rounded"
+          <input required aria-label="Organization Name" placeholder="Organization Name" className="field"
             value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} />
-          <input required type="email" aria-label="Email" placeholder="Email" className="border p-2 rounded"
+          <input required type="email" aria-label="Email" placeholder="Email" className="field"
             value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} />
-          <input required aria-label="Country" placeholder="Country" className="border p-2 rounded"
+          <input required aria-label="Country" placeholder="Country" className="field"
             value={formData.country} onChange={e => setFormData({...formData, country: e.target.value})} />
-          <input aria-label="City" placeholder="City" className="border p-2 rounded"
+          <input aria-label="City" placeholder="City" className="field"
             value={formData.city} onChange={e => setFormData({...formData, city: e.target.value})} />
-          <input aria-label="Website" placeholder="Website" className="border p-2 rounded"
+          <input aria-label="Website" placeholder="Website" className="field"
             value={formData.website} onChange={e => setFormData({...formData, website: e.target.value})} />
-          <textarea required aria-label="Description" placeholder="Description" className="border p-2 rounded h-32"
+          <textarea required aria-label="Description" placeholder="Description" className="field h-32"
             value={formData.description} onChange={e => setFormData({...formData, description: e.target.value})} />
 
-          <select aria-label="Organization Type" className="border p-2 rounded" value={formData.organizationType}
+          <select aria-label="Organization Type" className="field" value={formData.organizationType}
             onChange={e => setFormData({...formData, organizationType: e.target.value})}>
             <option value="">Select Organization Type</option>
             {ORGANIZATION_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
           </select>
 
-          <select aria-label="Offering Type" className="border p-2 rounded" value={formData.offeringType}
+          <select aria-label="Offering Type" className="field" value={formData.offeringType}
             onChange={e => setFormData({...formData, offeringType: e.target.value})}>
             <option value="">Select Offering Type</option>
             {OFFERING_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
           </select>
 
-          <select aria-label="Category" className="border p-2 rounded" value={formData.categoryId}
+          <select aria-label="Category" className="field" value={formData.categoryId}
             onChange={e => setFormData({...formData, categoryId: e.target.value})}>
             <option value="">Select Category</option>
             {categories.map(c => (
@@ -147,7 +146,7 @@ export default function SubmitPage() {
             ))}
           </select>
 
-          <div className="border rounded p-3">
+          <div className="card">
             <p className="text-sm text-gray-600 mb-2">Additional Categories (optional — select any more that apply):</p>
             <div className="flex flex-col gap-1 max-h-48 overflow-y-auto">
               {categories
@@ -165,19 +164,19 @@ export default function SubmitPage() {
             </div>
           </div>
 
-          <input aria-label="LinkedIn URL" placeholder="LinkedIn URL (optional)" className="border p-2 rounded"
+          <input aria-label="LinkedIn URL" placeholder="LinkedIn URL (optional)" className="field"
             value={formData.linkedin} onChange={e => setFormData({...formData, linkedin: e.target.value})} />
 
-          <input aria-label="Contact Person" placeholder="Contact Person (optional)" className="border p-2 rounded"
+          <input aria-label="Contact Person" placeholder="Contact Person (optional)" className="field"
             value={formData.contactPerson} onChange={e => setFormData({...formData, contactPerson: e.target.value})} />
 
-          <input aria-label="Logo URL" placeholder="Logo URL (optional)" className="border p-2 rounded"
+          <input aria-label="Logo URL" placeholder="Logo URL (optional)" className="field"
             value={formData.logoUrl} onChange={e => setFormData({...formData, logoUrl: e.target.value})} />
 
-          <input aria-label="Social Media Links" placeholder="Social Media Links (optional)" className="border p-2 rounded"
+          <input aria-label="Social Media Links" placeholder="Social Media Links (optional)" className="field"
             value={formData.socialMedia} onChange={e => setFormData({...formData, socialMedia: e.target.value})} />
 
-          <div className="border rounded p-3">
+          <div className="card">
             <p className="text-sm text-gray-600 mb-2">SDGs (optional — select all that apply):</p>
             <div className="flex flex-col gap-1">
               {sdgs.map(sdg => (
@@ -193,7 +192,7 @@ export default function SubmitPage() {
             </div>
           </div>
 
-          <button type="submit" className="bg-green-700 text-white p-2 rounded hover:bg-green-800">
+          <button type="submit" className="btn btn-primary">
             Submit Listing
           </button>
         </form>
