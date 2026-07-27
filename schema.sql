@@ -120,6 +120,7 @@ CREATE TABLE public.organizations (
     location public.geometry(Point,4326),
     contact_person character varying(255),
     social_media character varying(255),
+    phone character varying(255),
     category_name character varying(255)
 );
 
@@ -314,4 +315,3 @@ ALTER TABLE ONLY public.organization_sdgs
 --
 
 \unrestrict ufgoD0NUE2Ig06uydoBQ6iMRkaBJxSKzl3QKYL0bZ4jsXwoMuDtecmp8Gn7ZtkY
-

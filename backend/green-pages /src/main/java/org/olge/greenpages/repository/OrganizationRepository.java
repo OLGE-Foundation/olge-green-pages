@@ -7,11 +7,13 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface OrganizationRepository extends JpaRepository<Organization,Long> {
 
     List<Organization> findByStatus(String status);
+    Optional<Organization> findByWebsiteIgnoreCase(String website);
 
     @Query(value = """
     SELECT DISTINCT o.* FROM organizations o

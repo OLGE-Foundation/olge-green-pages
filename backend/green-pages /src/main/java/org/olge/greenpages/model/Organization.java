@@ -33,6 +33,7 @@ public class Organization {
     private String linkedin;
     private String contactPerson;
     private String socialMedia;
+    private String phone;
 
     @ManyToMany
     @JoinTable(
@@ -59,6 +60,9 @@ public class Organization {
 
     @Transient
     private List<Long> sdgIds = new ArrayList<>();
+
+    @Transient
+    private String customCategory;
 
     private String categoryName;
     private Double latitude;
@@ -101,6 +105,8 @@ public class Organization {
     }
     public String getSocialMedia() { return socialMedia; }
     public void setSocialMedia(String socialMedia) { this.socialMedia = socialMedia; }
+    public String getPhone() { return phone; }
+    public void setPhone(String phone) { this.phone = phone; }
     public String getContactPerson() { return contactPerson; }
     public void setContactPerson(String contactPerson) { this.contactPerson = contactPerson; }
     public String getCountry() {
@@ -191,5 +197,7 @@ public class Organization {
     }
     public List<Long> getAdditionalCategoryIds() { return additionalCategoryIds; }
     public void setAdditionalCategoryIds(List<Long> additionalCategoryIds) { this.additionalCategoryIds = additionalCategoryIds; }
+    public String getCustomCategory() { return customCategory; }
+    public void setCustomCategory(String customCategory) { this.customCategory = customCategory; }
 
 }

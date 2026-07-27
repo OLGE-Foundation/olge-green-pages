@@ -1,59 +1,71 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;700&family=Inter:wght@400;500;600&display=swap');
 @import "tailwindcss";
 
 :root {
-  --bg: #eef1ec;
+  --bg: #f8fafa;
   --surface: #ffffff;
-  --ink: #16241c;
-  --forest: #1a3d2e;
-  --forest-dark: #0f2a1f;
-  --moss: #8fbf9f;
-  --gold: #c98a2b;
-  --border: #d7ddd3;
+  --ink: #1f2937;
+  --figma-green: #15522b;
+  --figma-btn: #3fb970;
+  --figma-btn-hover: #34a862;
+  --border-color: #e5e7eb;
 }
 
 body {
   background: var(--bg);
   color: var(--ink);
-  font-family: 'Inter', Arial, Helvetica, sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
-h1, h2, .display {
-  font-family: 'Fraunces', serif;
+.serif-title {
+  font-family: 'Fraunces', Georgia, serif;
 }
 
 .field {
-  border: 1px solid var(--border);
-  border-radius: 0.6rem;
-  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.5rem;
+  padding: 0.6rem 0.85rem;
   background: var(--surface);
   color: var(--ink);
-  transition: box-shadow 0.15s, border-color 0.15s;
-}
-.field:focus {
+  font-size: 0.875rem;
   outline: none;
-  border-color: var(--forest);
-  box-shadow: 0 0 0 3px rgba(92, 138, 106, 0.25);
+  transition: all 0.15s ease-in-out;
 }
 
-.btn {
-  padding: 0.55rem 1.1rem;
-  border-radius: 0.6rem;
+.field:focus {
+  border-color: var(--figma-btn);
+  box-shadow: 0 0 0 3px rgba(63, 185, 112, 0.15);
+}
+
+.btn-figma-green {
+  background-color: var(--figma-btn);
+  color: #ffffff;
   font-weight: 500;
-  transition: background 0.15s, filter 0.15s;
+  padding: 0.6rem 1.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  transition: background-color 0.15s ease-in-out;
 }
-.btn-primary { background: var(--forest); color: white; }
-.btn-primary:hover { background: var(--forest-dark); }
-.btn-secondary { background: var(--gold); color: white; }
-.btn-secondary:hover { filter: brightness(0.92); }
-.btn-danger { background: #b3432f; color: white; }
-.btn-danger:hover { background: #96341f; }
-.btn-ghost { background: #e4e9e2; color: var(--ink); }
-.btn-ghost:hover { background: #d8ded4; }
 
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 0.9rem;
-  padding: 1.25rem;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+.btn-figma-green:hover {
+  background-color: var(--figma-btn-hover);
+}
+
+.btn-figma-outline {
+  background-color: #ffffff;
+  border: 1px solid #d1d5db;
+  color: #374151;
+  font-weight: 500;
+  padding: 0.6rem 1.25rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  transition: background-color 0.15s ease-in-out;
+}
+
+.btn-figma-outline:hover {
+  background-color: #f9fafb;
+}
+/* Скрываем копирайт OpenStreetMap на карте */
+.leaflet-control-attribution {
+  display: none !important;
 }

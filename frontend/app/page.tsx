@@ -1,8 +1,12 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { REGIONS } from './lib/regions';
+import { getCountryNames, getCitiesForCountry } from './lib/locations';
+import SubmitModal from './components/SubmitModal';
+import SearchableDropdown from './components/SearchableDropdown';
 
 const Map = dynamic(() => import('./components/Map'), { ssr: false });
 
@@ -22,13 +26,16 @@ interface Category {
   name: string;
   parentCategory: string;
 }
+
 interface Sdg {
   id: number;
   name: string;
 }
 
-const fieldStyle = "field";
-export default function Home() {
+function HomeContent() {
+  const searchParams = useSearchParams();
+  const highlightId = searchParams.get('highlight');
+
   const [search, setSearch] = useState('');
   const [country, setCountry] = useState('');
   const [city, setCity] = useState('');
@@ -37,58 +44,210 @@ export default function Home() {
   const [categoryId, setCategoryId] = useState('');
   const [sdgId, setSdgId] = useState('');
   const [region, setRegion] = useState('');
+  const [showSubmitModal, setShowSubmitModal] = useState(false);
+  
+  // Состояние для аккордеона только на мобилках
+  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [sdgs, setSdgs] = useState<Sdg[]>([]);
 
+  const countryOptions = useMemo(() => getCountryNames(), []);
+  const cityOptions = useMemo(
+    () => (country ? getCitiesForCountry(country) : []),
+    [country]
+  );
+
+  const categoryOptions = useMemo(
+    () => categories.map(c => `${c.parentCategory} → ${c.name}`),
+    [categories]
+  );
+
+  const categoryIdNumeric = useMemo(() => {
+    const match = categories.find(c => `${c.parentCategory} → ${c.name}` === categoryId);
+    return match ? String(match.id) : '';
+  }, [categoryId, categories]);
+
   useEffect(() => {
     fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/categories`)
       .then(res => res.json())
-      .then(data => setCategories(data));
+      .then(data => setCategories(data))
+      .catch(err => console.error('Failed to fetch categories:', err));
 
     fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/sdgs`)
       .then(res => res.json())
-      .then(data => setSdgs(data));
+      .then(data => setSdgs(data))
+      .catch(err => console.error('Failed to fetch SDGs:', err));
   }, []);
 
+  const clearAll = () => {
+    setSearch('');
+    setCountry('');
+    setCity('');
+    setOrganizationType('');
+    setOfferingType('');
+    setCategoryId('');
+    setSdgId('');
+    setRegion('');
+  };
+
   return (
-    <main className="flex-1 flex flex-col">
-      <div className="bg-[#f0fdf4] p-4 flex flex-wrap gap-3 shadow-sm border-b border-green-100">
-        <input placeholder="Search organizations..." className={`${fieldStyle} flex-1 min-w-48`}
-          value={search} onChange={e => setSearch(e.target.value)} />
-        <input placeholder="Filter by country..." className={`${fieldStyle} w-48`}
-          value={country} onChange={e => setCountry(e.target.value)} />
-        <input placeholder="Filter by city..." className={`${fieldStyle} w-48`}
-          value={city} onChange={e => setCity(e.target.value)} />
-        <select className={`${fieldStyle} w-48`} value={organizationType}
-          onChange={e => setOrganizationType(e.target.value)}>
-          <option value="">All Types</option>
-          {ORGANIZATION_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
-        </select>
-        <select className={`${fieldStyle} w-48`} value={offeringType}
-          onChange={e => setOfferingType(e.target.value)}>
-          <option value="">All Offerings</option>
-          {OFFERING_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
-        </select>
-        <select className={`${fieldStyle} w-48`} value={categoryId}
-          onChange={e => setCategoryId(e.target.value)}>
-          <option value="">All Categories</option>
-          {categories.map(c => <option key={c.id} value={c.id}>{c.parentCategory} → {c.name}</option>)}
-        </select>
-        <select className={`${fieldStyle} w-48`} value={sdgId}
-          onChange={e => setSdgId(e.target.value)}>
-          <option value="">All SDGs</option>
-          {sdgs.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-        </select>
-        <select className={`${fieldStyle} w-48`} value={region}
-          onChange={e => setRegion(e.target.value)}>
-          <option value="">All Regions</option>
-          {REGIONS.map(r => <option key={r} value={r}>{r}</option>)}
-        </select>
+    <main className="min-h-screen bg-gray-100/50 text-gray-900 font-sans pb-12">
+
+      {/* 1. БАННЕР GREEN PAGES */}
+      <div className="w-full bg-transparent py-8 px-4 flex justify-center">
+        <div className="bg-[#144d29] text-white text-center py-7 px-10 rounded-2xl max-w-2xl w-full shadow-sm">
+          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight mb-1 font-serif">
+            Green Pages
+          </h1>
+          <p className="text-sm sm:text-base font-normal tracking-wide text-gray-100/90">
+            A directory of Sustainable Businesses
+          </p>
+        </div>
       </div>
-<div style={{ height: 'calc(100vh - 160px)' }}>        <Map search={search} country={country} city={city} organizationType={organizationType}
-          offeringType={offeringType} categoryId={categoryId} sdgId={sdgId} region={region} />
+
+      {/* 2. БЛОК ФИЛЬТРОВ И КАРТА */}
+      <div className="max-w-6xl mx-auto w-full px-4 flex flex-col gap-5">
+
+        {/* Главная карточка поиска и фильтров */}
+        <div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 shadow-sm flex flex-col gap-5">
+
+          {/* Верхняя строка: Поиск + Кнопки Search и Submit Listing */}
+          <div className="flex flex-col md:flex-row gap-3 items-center">
+            <input
+              type="text"
+              placeholder="Organization Name"
+              className="bg-white border border-gray-300 rounded-lg px-4 py-2 text-sm w-full flex-1 focus:outline-none focus:ring-1 focus:ring-[#4ecb71] text-gray-900 placeholder-gray-500 font-medium"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+            />
+            <div className="flex items-center gap-3 w-full md:w-auto justify-end">
+              <button
+                type="button"
+                className="bg-[#4ecb71] hover:bg-[#42be64] text-white font-medium text-sm px-6 py-2 rounded-lg transition-colors cursor-pointer shadow-sm flex-1 md:flex-initial text-center"
+              >
+                Search
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowSubmitModal(true)}
+                className="bg-white border border-gray-300 hover:bg-gray-50 text-gray-800 font-medium text-sm px-5 py-2 rounded-lg transition-colors cursor-pointer flex-1 md:flex-initial text-center"
+              >
+                Submit Listing
+              </button>
+            </div>
+          </div>
+
+          {/* ========================================== */}
+          {/* ПК ВЕРСИЯ ФИЛЬТРОВ (Оригинальная сетка)      */}
+          {/* ========================================== */}
+          <div className="hidden md:grid grid-cols-1 md:grid-cols-[170px_170px_170px_200px] gap-x-10 gap-y-4 w-full max-w-[990px]">
+            {/* 1-й ряд */}
+            <div className="w-full">
+              <SearchableDropdown placeholder="All Types" emptyLabel="All Types" options={ORGANIZATION_TYPES} value={organizationType} onChange={setOrganizationType} />
+            </div>
+            <div className="w-full">
+              <SearchableDropdown placeholder="All Offerings" emptyLabel="All Offerings" options={OFFERING_TYPES} value={offeringType} onChange={setOfferingType} />
+            </div>
+            <div className="w-full">
+              <SearchableDropdown placeholder="All Categories" emptyLabel="All Categories" options={categoryOptions} value={categoryId} onChange={setCategoryId} />
+            </div>
+
+            {/* Кнопка Clear All для ПК */}
+            <div className="w-[320px] md:row-span-2 md:col-start-4 flex justify-end items-center h-full">
+              <button
+                type="button"
+                onClick={clearAll}
+                className="w-[400px] h-[40px] bg-white border border-[#4ecb71] hover:bg-gray-50 text-gray-800 font-medium text-sm rounded-lg transition-colors cursor-pointer shadow-sm text-center translate-x-[80px]"
+              >
+                Clear All
+              </button>
+            </div>
+
+            {/* 2-й ряд */}
+            <div className="w-full">
+              <SearchableDropdown placeholder="All Cities" emptyLabel="All Cities" options={cityOptions} value={city} onChange={setCity} />
+            </div>
+            <div className="w-full">
+              <SearchableDropdown placeholder="All Countries" emptyLabel="All Countries" options={countryOptions} value={country} onChange={v => { setCountry(v); setCity(''); }} />
+            </div>
+            <div className="w-full">
+              <SearchableDropdown placeholder="All Regions" emptyLabel="All Regions" options={REGIONS} value={region} onChange={setRegion} />
+            </div>
+          </div>
+
+          {/* ========================================== */}
+          {/* МОБИЛЬНАЯ ВЕРСИЯ (Аккордеон «Filter & Sort»)*/}
+          {/* ========================================== */}
+          <div className="flex md:hidden flex-col border border-gray-200 rounded-xl p-4 bg-gray-50/50 gap-4">
+            <button
+              type="button"
+              onClick={() => setIsFiltersOpen(!isFiltersOpen)}
+              className="flex items-center justify-between w-full cursor-pointer select-none"
+            >
+              <div className="flex items-center gap-2.5">
+                <div className="w-7 h-7 rounded-lg bg-[#4ecb71]/15 flex items-center justify-center text-[#4ecb71]">
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                  </svg>
+                </div>
+                <span className="font-bold text-gray-900 text-base">Filter & Sort</span>
+              </div>
+              <svg 
+                className={`w-5 h-5 text-gray-500 transition-transform duration-200 ${isFiltersOpen ? 'rotate-180' : ''}`} 
+                fill="none" 
+                stroke="currentColor" 
+                viewBox="0 0 24 24"
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+
+            {isFiltersOpen && (
+              <div className="flex flex-col gap-3 pt-2 border-t border-gray-200">
+                <SearchableDropdown placeholder="All Types" emptyLabel="All Types" options={ORGANIZATION_TYPES} value={organizationType} onChange={setOrganizationType} />
+                <SearchableDropdown placeholder="All Offerings" emptyLabel="All Offerings" options={OFFERING_TYPES} value={offeringType} onChange={setOfferingType} />
+                <SearchableDropdown placeholder="All Categories" emptyLabel="All Categories" options={categoryOptions} value={categoryId} onChange={setCategoryId} />
+                <SearchableDropdown placeholder="All Cities" emptyLabel="All Cities" options={cityOptions} value={city} onChange={setCity} />
+                <SearchableDropdown placeholder="All Countries" emptyLabel="All Countries" options={countryOptions} value={country} onChange={v => { setCountry(v); setCity(''); }} />
+                <SearchableDropdown placeholder="All Regions" emptyLabel="All Regions" options={REGIONS} value={region} onChange={setRegion} />
+
+                <div className="flex justify-end pt-1">
+                  <button
+                    type="button"
+                    onClick={clearAll}
+                    className="w-full px-6 h-[38px] bg-white border border-[#4ecb71] hover:bg-gray-50 text-gray-800 font-medium text-sm rounded-lg transition-colors cursor-pointer shadow-sm text-center"
+                  >
+                    Clear All
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+        </div>
+
+        {/* Карта */}
+        <div className="w-full bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm h-[600px]">
+          <Map
+            search={search} country={country} city={city}
+            organizationType={organizationType} offeringType={offeringType}
+            categoryId={categoryIdNumeric} sdgId={sdgId} region={region}
+            highlightId={highlightId}
+          />
+        </div>
+
       </div>
+
+      {showSubmitModal && <SubmitModal onClose={() => setShowSubmitModal(false)} />}
     </main>
+  );
+}
+
+export default function Home() {
+  return (
+    <Suspense>
+      <HomeContent />
+    </Suspense>
   );
 }

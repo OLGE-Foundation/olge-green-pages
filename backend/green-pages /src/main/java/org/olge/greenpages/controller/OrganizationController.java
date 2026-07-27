@@ -27,7 +27,7 @@ public class OrganizationController {
     }
 
     @PostMapping
-    public ResponseEntity<Organization> submit(@RequestBody Map<String, Object> payload) {
+    public ResponseEntity<?> submit(@RequestBody Map<String, Object> payload) {
         Object trap = payload.get("website_confirm");
 
         if (trap != null && !trap.toString().isBlank()) {
@@ -36,6 +36,11 @@ public class OrganizationController {
 
         payload.remove("website_confirm");
         Organization organization = objectMapper.convertValue(payload, Organization.class);
+
+        Long existingId = organizationService.findDuplicateByWebsite(organization.getWebsite());
+        if (existingId != null) {
+            return ResponseEntity.status(409).body(Map.of("existingId", existingId));
+        }
 
         Organization saved = organizationService.submitOrganization(organization);
         return ResponseEntity.ok(saved);

@@ -1,5 +1,6 @@
 package org.olge.greenpages.service;
 
+import org.olge.greenpages.model.Category;
 import org.olge.greenpages.model.Organization;
 import org.olge.greenpages.model.SearchLog;
 import org.olge.greenpages.repository.OrganizationRepository;
@@ -17,19 +18,29 @@ public class OrganizationService {
     private final CategoryRepository categoryRepository;
     private final SdgRepository sdgRepository;
     private final SearchLogRepository searchLogRepository;
+    private final NotificationService notificationService;
 
     public OrganizationService(OrganizationRepository organizationRepository,
                                CategoryRepository categoryRepository,
                                SdgRepository sdgRepository,
-                               SearchLogRepository searchLogRepository){
+                               SearchLogRepository searchLogRepository,
+                               NotificationService notificationService){
         this.organizationRepository = organizationRepository;
         this.categoryRepository = categoryRepository;
         this.sdgRepository = sdgRepository;
         this.searchLogRepository = searchLogRepository;
+        this.notificationService = notificationService;
     }
 
     public List<Organization> getApprovedOrganizations(){
         return organizationRepository.findByStatus("approved");
+    }
+
+    public Long findDuplicateByWebsite(String website) {
+        if (website == null || website.isBlank()) return null;
+        return organizationRepository.findByWebsiteIgnoreCase(website)
+                .map(Organization::getId)
+                .orElse(null);
     }
 
     public Organization submitOrganization(Organization organization){
@@ -40,8 +51,15 @@ public class OrganizationService {
         Organization saved = organizationRepository.save(organization);
 
         if (organization.getCategoryId() != null) {
-            categoryRepository.findById(organization.getCategoryId())
+                    categoryRepository.findById(organization.getCategoryId())
                     .ifPresent(cat -> saved.getCategories().add(cat));
+        }
+
+        if (organization.getCustomCategory() != null && !organization.getCustomCategory().isBlank()) {
+            Category custom = new Category();
+            custom.setName(organization.getCustomCategory().trim());
+            custom.setParentCategory("Other");
+            saved.getCategories().add(categoryRepository.save(custom));
         }
 
         if (organization.getAdditionalCategoryIds() != null && !organization.getAdditionalCategoryIds().isEmpty()) {
@@ -60,7 +78,9 @@ public class OrganizationService {
             );
         }
 
-        return organizationRepository.save(saved);
+        Organization submitted = organizationRepository.save(saved);
+        notificationService.notifyNewSubmission(submitted);
+        return submitted;
     }
 
     public List<Organization> getPendingOrganizations(){
@@ -113,6 +133,7 @@ public class OrganizationService {
         org.setCountry(updated.getCountry());
         org.setCity(updated.getCity());
         org.setDescription(updated.getDescription());
+        org.setPhone(updated.getPhone());
         org.setUpdatedAt(LocalDateTime.now());
         return organizationRepository.save(org);
     }
