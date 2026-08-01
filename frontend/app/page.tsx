@@ -141,8 +141,7 @@ function HomeContent() {
           {/* ========================================== */}
           {/* ПК ВЕРСИЯ ФИЛЬТРОВ (Оригинальная сетка)      */}
           {/* ========================================== */}
-          <div className="hidden md:grid grid-cols-1 md:grid-cols-[170px_170px_170px_200px] gap-x-10 gap-y-4 w-full max-w-[990px]">
-            {/* 1-й ряд */}
+<div className="hidden md:grid md:grid-cols-4 gap-4 w-full max-w-[990px]">            {/* 1-й ряд */}
             <div className="w-full">
               <SearchableDropdown placeholder="All Types" emptyLabel="All Types" options={ORGANIZATION_TYPES} value={organizationType} onChange={setOrganizationType} />
             </div>
@@ -154,11 +153,12 @@ function HomeContent() {
             </div>
 
             {/* Кнопка Clear All для ПК */}
-            <div className="w-[320px] md:row-span-2 md:col-start-4 flex justify-end items-center h-full">
+            {/* Кнопка Clear All для ПК */}
+            <div className="w-full md:row-span-2 md:col-start-4 flex justify-end items-center h-full">
               <button
                 type="button"
                 onClick={clearAll}
-                className="w-[400px] h-[40px] bg-white border border-[#4ecb71] hover:bg-gray-50 text-gray-800 font-medium text-sm rounded-lg transition-colors cursor-pointer shadow-sm text-center translate-x-[80px]"
+                className="w-full h-[40px] bg-white border border-[#4ecb71] hover:bg-gray-50 text-gray-800 font-medium text-sm rounded-lg transition-colors cursor-pointer shadow-sm text-center"
               >
                 Clear All
               </button>
@@ -212,15 +212,15 @@ function HomeContent() {
                 <SearchableDropdown placeholder="All Countries" emptyLabel="All Countries" options={countryOptions} value={country} onChange={v => { setCountry(v); setCity(''); }} />
                 <SearchableDropdown placeholder="All Regions" emptyLabel="All Regions" options={REGIONS} value={region} onChange={setRegion} />
 
-                <div className="flex justify-end pt-1">
-                  <button
-                    type="button"
-                    onClick={clearAll}
-                    className="w-full px-6 h-[38px] bg-white border border-[#4ecb71] hover:bg-gray-50 text-gray-800 font-medium text-sm rounded-lg transition-colors cursor-pointer shadow-sm text-center"
-                  >
-                    Clear All
-                  </button>
-                </div>
+   <div className="pt-1 flex justify-end min-w-fit">
+  <button
+    type="button"
+    onClick={clearAll}
+    className="px-6 h-[38px] w-auto whitespace-nowrap bg-white border border-[#4ecb71] hover:bg-gray-50 text-gray-800 font-medium text-sm rounded-lg transition-colors cursor-pointer shadow-sm text-center"
+  >
+    Clear All
+  </button>
+</div>
               </div>
             )}
           </div>

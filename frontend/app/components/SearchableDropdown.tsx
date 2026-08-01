@@ -11,7 +11,7 @@ interface SearchableDropdownProps {
 }
 
 export default function SearchableDropdown({
-  options,
+  options = [],
   value,
   onChange,
   placeholder,
@@ -32,8 +32,18 @@ export default function SearchableDropdown({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const filteredOptions = options.filter(option =>
-    option.toLowerCase().includes(search.toLowerCase())
+  // Автоматический сброс поиска при закрытии списка
+  useEffect(() => {
+    if (!isOpen) {
+      setSearch('');
+    }
+  }, [isOpen]);
+
+  const safeOptions = Array.isArray(options) ? options : [];
+  const query = search.trim().toLowerCase();
+
+  const filteredOptions = safeOptions.filter(option =>
+    option.toLowerCase().includes(query)
   );
 
   const handleSelect = (option: string) => {
@@ -89,11 +99,11 @@ export default function SearchableDropdown({
               {emptyLabel || placeholder}
             </button>
 
-            {/* Отрисовка элементов */}
+            {/* Отрисовка элементов с уникальным ключом во избежание багов с дубликатами */}
             {filteredOptions.length > 0 ? (
-              filteredOptions.map((option) => (
+              filteredOptions.map((option, index) => (
                 <button
-                  key={option}
+                  key={`${option}-${index}`}
                   type="button"
                   onClick={() => handleSelect(option)}
                   className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-green-50 transition-colors"
