@@ -96,21 +96,9 @@ function HomeContent() {
   };
 
   return (
-    <main className="min-h-screen bg-gray-100/50 text-gray-900 font-sans pb-12">
+    <main className="min-h-screen bg-gray-100/50 text-gray-900 pt-6 pb-12">
 
-      {/* 1. БАННЕР GREEN PAGES */}
-      <div className="w-full bg-transparent py-8 px-4 flex justify-center">
-        <div className="bg-[#144d29] text-white text-center py-7 px-10 rounded-2xl max-w-2xl w-full shadow-sm">
-          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight mb-1 font-serif">
-            Green Pages
-          </h1>
-          <p className="text-sm sm:text-base font-normal tracking-wide text-gray-100/90">
-            A directory of Sustainable Businesses
-          </p>
-        </div>
-      </div>
-
-      {/* 2. БЛОК ФИЛЬТРОВ И КАРТА */}
+      {/* БЛОК ФИЛЬТРОВ И КАРТА */}
       <div className="max-w-6xl mx-auto w-full px-4 flex flex-col gap-5">
 
         {/* Главная карточка поиска и фильтров */}

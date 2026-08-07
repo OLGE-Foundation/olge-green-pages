@@ -1,28 +1,27 @@
 import type { Metadata } from 'next';
+import { Manrope } from 'next/font/google';
 import './globals.css';
 import 'leaflet/dist/leaflet.css';
 
+// Настраиваем шрифт и создаем CSS-переменную --font-manrope
+const manrope = Manrope({
+  subsets: ['latin'],
+  variable: '--font-manrope',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: 'OLGE Green Pages — Global Sustainability Business Directory',
-  description: 'Discover and connect with sustainability-focused organizations worldwide — solar energy, recycling, green construction, and more. Search by category, country, or UN Sustainable Development Goal.',
-  openGraph: {
-    title: 'OLGE Green Pages',
-    description: 'Global directory of sustainability-focused organizations, mapped worldwide.',
-    type: 'website',
-  },
+  description: 'Discover and connect with sustainability-focused organizations worldwide.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
-      </head>
+    // Вешаем переменную шрифта и класс font-sans прямо на корень
+    <html lang="en" className={`${manrope.variable} font-sans`}>
       <body className="flex flex-col min-h-screen">
-  {children}
-</body>
+        {children}
+      </body>
     </html>
   );
 }
