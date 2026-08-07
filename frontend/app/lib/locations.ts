@@ -1,4 +1,4 @@
-import { Country, City, ICountry, ICity } from 'country-state-city';
+import { Country, State, City, ICountry, ICity } from 'country-state-city';
 
 export function getAllCountries(): ICountry[] {
   return Country.getAllCountries().sort((a, b) => a.name.localeCompare(b.name));
@@ -15,7 +15,16 @@ export function getCountryCodeByName(name: string): string | undefined {
 export function getCitiesForCountry(countryName: string): string[] {
   const code = getCountryCodeByName(countryName);
   if (!code) return [];
-  return (City.getCitiesOfCountry(code) ?? [])
-    .map((c: ICity) => c.name)
-    .sort((a, b) => a.localeCompare(b));
+
+  const states = State.getStatesOfCountry(code);
+  const stateMap = new Map(states.map(s => [s.isoCode, s.name]));
+
+  const cities = City.getCitiesOfCountry(code) ?? [];
+
+  const formattedCities = cities.map((c: ICity) => {
+    const stateName = c.stateCode ? stateMap.get(c.stateCode) : undefined;
+    return stateName ? `${c.name}, ${stateName}` : c.name;
+  });
+
+  return Array.from(new Set(formattedCities)).sort((a, b) => a.localeCompare(b));
 }

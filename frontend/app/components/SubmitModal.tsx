@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import MultiSelectDropdown from './MultiSelectDropdown';
-import SearchableDropdown from './SearchableDropdown';
+import SearchableDropdown, { SearchableDropdownRef } from './SearchableDropdown';
 import { getCountryNames, getCitiesForCountry } from '../lib/locations';
 
 const ORGANIZATION_TYPES = [
@@ -36,6 +36,8 @@ export default function SubmitModal({ onClose }: SubmitModalProps) {
   const [sdgs, setSdgs] = useState<Sdg[]>([]);
   const [selectedSdgs, setSelectedSdgs] = useState<number[]>([]);
   const [additionalCategoryIds, setAdditionalCategoryIds] = useState<number[]>([]);
+
+  const countryDropdownRef = useRef<SearchableDropdownRef>(null);
 
   const [formData, setFormData] = useState({
     name: '', email: '', country: '', city: '',
@@ -197,6 +199,7 @@ export default function SubmitModal({ onClose }: SubmitModalProps) {
 
                 <div className="font-normal text-gray-900 [&_*]:font-normal [&_*]:text-gray-900">
                   <SearchableDropdown
+                    ref={countryDropdownRef}
                     placeholder="Country*"
                     emptyLabel="Select Country"
                     options={countryOptions}
@@ -212,6 +215,8 @@ export default function SubmitModal({ onClose }: SubmitModalProps) {
                     options={cityOptions}
                     value={formData.city}
                     onChange={v => setFormData({ ...formData, city: v })}
+                    isCountrySelected={Boolean(formData.country)}
+                    onSelectCountryClick={() => countryDropdownRef.current?.open()}
                   />
                 </div>
 

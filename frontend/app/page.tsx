@@ -1,12 +1,12 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useState, useEffect, useMemo, Suspense } from 'react';
+import { useState, useEffect, useMemo, Suspense, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { REGIONS } from './lib/regions';
 import { getCountryNames, getCitiesForCountry } from './lib/locations';
 import SubmitModal from './components/SubmitModal';
-import SearchableDropdown from './components/SearchableDropdown';
+import SearchableDropdown, { SearchableDropdownRef } from './components/SearchableDropdown';
 
 const Map = dynamic(() => import('./components/Map'), { ssr: false });
 
@@ -46,8 +46,12 @@ function HomeContent() {
   const [region, setRegion] = useState('');
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   
-  // Состояние для аккордеона только на мобилках
+  // Аккордеон для мобильных
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
+
+  // Рефы для авто-открытия фильтра стран
+  const countryDropdownRef = useRef<SearchableDropdownRef>(null);
+  const mobileCountryDropdownRef = useRef<SearchableDropdownRef>(null);
 
   const [categories, setCategories] = useState<Category[]>([]);
   const [sdgs, setSdgs] = useState<Sdg[]>([]);
@@ -110,9 +114,9 @@ function HomeContent() {
       <div className="max-w-6xl mx-auto w-full px-4 flex flex-col gap-5">
 
         {/* Главная карточка поиска и фильтров */}
-        <div className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-6 shadow-sm flex flex-col gap-5">
+        <div className="bg-[#ffffff] border border-gray-200 rounded-2xl p-4 sm:p-6 shadow-sm flex flex-col gap-5">
 
-          {/* Верхняя строка: Поиск + Кнопки Search и Submit Listing */}
+          {/* Верхняя строка: Поиск + Кнопки */}
           <div className="flex flex-col md:flex-row gap-3 items-center">
             <input
               type="text"
@@ -138,10 +142,9 @@ function HomeContent() {
             </div>
           </div>
 
-          {/* ========================================== */}
-          {/* ПК ВЕРСИЯ ФИЛЬТРОВ (Оригинальная сетка)      */}
-          {/* ========================================== */}
-<div className="hidden md:grid md:grid-cols-4 gap-4 w-full max-w-[990px]">            {/* 1-й ряд */}
+          {/* ПК ВЕРСИЯ ФИЛЬТРОВ */}
+          <div className="hidden md:grid md:grid-cols-4 gap-4 w-full max-w-[990px]">
+            {/* 1-й ряд */}
             <div className="w-full">
               <SearchableDropdown placeholder="All Types" emptyLabel="All Types" options={ORGANIZATION_TYPES} value={organizationType} onChange={setOrganizationType} />
             </div>
@@ -152,8 +155,7 @@ function HomeContent() {
               <SearchableDropdown placeholder="All Categories" emptyLabel="All Categories" options={categoryOptions} value={categoryId} onChange={setCategoryId} />
             </div>
 
-            {/* Кнопка Clear All для ПК */}
-            {/* Кнопка Clear All для ПК */}
+            {/* Clear All */}
             <div className="w-full md:row-span-2 md:col-start-4 flex justify-end items-center h-full">
               <button
                 type="button"
@@ -164,21 +166,34 @@ function HomeContent() {
               </button>
             </div>
 
-            {/* 2-й ряд */}
-            <div className="w-full">
-              <SearchableDropdown placeholder="All Cities" emptyLabel="All Cities" options={cityOptions} value={city} onChange={setCity} />
-            </div>
-            <div className="w-full">
-              <SearchableDropdown placeholder="All Countries" emptyLabel="All Countries" options={countryOptions} value={country} onChange={v => { setCountry(v); setCity(''); }} />
-            </div>
+            {/* 2-й ряд: Region -> Country -> City */}
             <div className="w-full">
               <SearchableDropdown placeholder="All Regions" emptyLabel="All Regions" options={REGIONS} value={region} onChange={setRegion} />
             </div>
+            <div className="w-full">
+              <SearchableDropdown 
+                ref={countryDropdownRef}
+                placeholder="All Countries" 
+                emptyLabel="All Countries" 
+                options={countryOptions} 
+                value={country} 
+                onChange={v => { setCountry(v); setCity(''); }} 
+              />
+            </div>
+            <div className="w-full">
+              <SearchableDropdown 
+                placeholder="All Cities" 
+                emptyLabel="All Cities" 
+                options={cityOptions} 
+                value={city} 
+                onChange={setCity} 
+                isCountrySelected={Boolean(country)}
+                onSelectCountryClick={() => countryDropdownRef.current?.open()}
+              />
+            </div>
           </div>
 
-          {/* ========================================== */}
-          {/* МОБИЛЬНАЯ ВЕРСИЯ (Аккордеон «Filter & Sort»)*/}
-          {/* ========================================== */}
+          {/* МОБИЛЬНАЯ ВЕРСИЯ */}
           <div className="flex md:hidden flex-col border border-gray-200 rounded-xl p-4 bg-gray-50/50 gap-4">
             <button
               type="button"
@@ -208,19 +223,33 @@ function HomeContent() {
                 <SearchableDropdown placeholder="All Types" emptyLabel="All Types" options={ORGANIZATION_TYPES} value={organizationType} onChange={setOrganizationType} />
                 <SearchableDropdown placeholder="All Offerings" emptyLabel="All Offerings" options={OFFERING_TYPES} value={offeringType} onChange={setOfferingType} />
                 <SearchableDropdown placeholder="All Categories" emptyLabel="All Categories" options={categoryOptions} value={categoryId} onChange={setCategoryId} />
-                <SearchableDropdown placeholder="All Cities" emptyLabel="All Cities" options={cityOptions} value={city} onChange={setCity} />
-                <SearchableDropdown placeholder="All Countries" emptyLabel="All Countries" options={countryOptions} value={country} onChange={v => { setCountry(v); setCity(''); }} />
                 <SearchableDropdown placeholder="All Regions" emptyLabel="All Regions" options={REGIONS} value={region} onChange={setRegion} />
-
-   <div className="pt-1 flex justify-end min-w-fit">
-  <button
-    type="button"
-    onClick={clearAll}
-    className="px-6 h-[38px] w-auto whitespace-nowrap bg-white border border-[#4ecb71] hover:bg-gray-50 text-gray-800 font-medium text-sm rounded-lg transition-colors cursor-pointer shadow-sm text-center"
-  >
-    Clear All
-  </button>
-</div>
+                <SearchableDropdown 
+                  ref={mobileCountryDropdownRef}
+                  placeholder="All Countries" 
+                  emptyLabel="All Countries" 
+                  options={countryOptions} 
+                  value={country} 
+                  onChange={v => { setCountry(v); setCity(''); }} 
+                />
+                <SearchableDropdown 
+                  placeholder="All Cities" 
+                  emptyLabel="All Cities" 
+                  options={cityOptions} 
+                  value={city} 
+                  onChange={setCity} 
+                  isCountrySelected={Boolean(country)}
+                  onSelectCountryClick={() => mobileCountryDropdownRef.current?.open()}
+                />
+                <div className="pt-1 flex justify-end min-w-fit">
+                  <button
+                    type="button"
+                    onClick={clearAll}
+                    className="px-6 h-[38px] w-auto whitespace-nowrap bg-white border border-[#4ecb71] hover:bg-gray-50 text-gray-800 font-medium text-sm rounded-lg transition-colors cursor-pointer shadow-sm text-center"
+                  >
+                    Clear All
+                  </button>
+                </div>
               </div>
             )}
           </div>
