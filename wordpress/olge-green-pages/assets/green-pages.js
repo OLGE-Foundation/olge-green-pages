@@ -182,7 +182,7 @@
 		clear.hidden = !(n || words.length);
 		$('.gp-filter-toggle').textContent = n ? 'Filters (' + n + ')' : 'Filters';
 		draw();
-		plot(!opts.first);
+		plot(true);
 		if (!opts.keepUrl) {
 			const p = new URLSearchParams(location.search);
 			[['q', q.value.trim()], ...Object.entries(F).map(([k, s]) => ['gp_' + k, s.value])].forEach(([k, v]) => { const key = k === 'q' ? 'gp_q' : k; if (v) { p.set(key, v); } else { p.delete(key); } });
@@ -384,8 +384,7 @@
 	fill(F.country, uniq(C.listings.map((l) => l.country)), 'All countries');
 	fill(F.city, uniq(C.listings.map((l) => l.city)), 'All cities');
 	Object.entries(F).forEach(([k, s]) => { const v = p.get('gp_' + k); if (v) { s.value = v; if (s.selectedIndex < 0) { s.value = ''; } } });
-	const filtered = Object.values(F).some((s) => s.value) || q.value;
-	apply({ first: !filtered, keepUrl: true });
+	apply({ keepUrl: true });
 	if (Object.values(F).some((s) => s.value)) { $('#gp-selects').classList.add('is-open'); }
 	const h = location.hash.slice(1);
 	if (build[h]) { tab(h); }

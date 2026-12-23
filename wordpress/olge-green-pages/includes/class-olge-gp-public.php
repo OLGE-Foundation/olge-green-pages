@@ -121,8 +121,8 @@ class OLGE_GP_Public {
 		add_action(
 			'wp_head',
 			function () use ( $full, $desc, $url, $edit ) {
-				if ( self::hide_from_search() && defined( 'WPSEO_VERSION' ) ) {
-					echo '<meta name="robots" content="noindex, nofollow">' . "\n";
+				if ( defined( 'WPSEO_VERSION' ) ) { // Yoast prints the title itself, inside the tags removed above.
+					echo '<title>' . esc_html( $full ) . '</title>' . "\n";
 				}
 				if ( $edit ) {
 					return;
