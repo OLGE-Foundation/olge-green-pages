@@ -114,6 +114,12 @@ const ok = (c, m, x) => { console.log((c ? 'ok   ' : 'FAIL ') + m + (c || x === 
 	await p.setInputFiles(f + '[name=logo]', { name: 'x.png', mimeType: 'image/png', buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64') });
 	await p.click(f + 'button[type=submit]'); await p.waitForSelector('.gp-thanks');
 	ok(true, 'a listing can be submitted');
+	ok(await p.locator('#gp-submit-h').isHidden() && !/needs no account/.test(await p.locator('#gp-submit').innerText()), 'the thank-you message stands alone');
+	ok(await p.getByRole('dialog', { name: 'Thank you' }).count() === 1, 'the thank-you pop-up is named');
+	if (SHOTS) { await p.screenshot({ path: SHOTS + '/submit-thanks.png' }); }
+	await p.click('.gp-thanks [data-gp-close]'); await p.click('.gp-searchrow [data-gp-open=gp-submit]');
+	ok(await p.locator('#gp-submit-h').isVisible() && await p.locator('#gp-submit-form').isVisible() && !await p.locator('.gp-thanks').count(), 'the form is back when reopened');
+	await p.click('#gp-submit .gp-x');
 	const mails = () => fs.readFileSync(MAIL, 'utf8').trim().split('\n').map((x) => JSON.parse(x));
 	const key = mails().map((m) => (m.message.match(/listing-edit\/\?key=[0-9a-f]+/) || [])[0]).filter(Boolean).pop();
 	ok(!!key, 'the owner is emailed a link');

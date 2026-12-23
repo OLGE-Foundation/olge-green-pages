@@ -80,9 +80,12 @@
 		});
 	}
 	const thanks = (title, text) => (r, form) => {
-		const box = el('div', { class: 'gp-thanks', tabindex: '-1' }, el('h3', {}, title), el('p', {}, typeof text === 'function' ? text(r) : text), el('button', { type: 'button', class: 'gp-btn', 'data-gp-close': true }, 'Close'));
-		form.reset(); form.hidden = true; form.after(box); box.focus();
-		form.closest('dialog').addEventListener('close', () => { box.remove(); form.hidden = false; }, { once: true });
+		// The pop-up shows only this message, so its own heading and intro step aside until it closes.
+		const dlg = form.closest('dialog'), rest = [...dlg.children].filter((x) => !x.matches('.gp-x')), label = dlg.getAttribute('aria-labelledby'), id = dlg.id + '-thanks';
+		const box = el('div', { class: 'gp-thanks', tabindex: '-1' }, el('h2', { id }, title), el('p', {}, typeof text === 'function' ? text(r) : text), el('button', { type: 'button', class: 'gp-btn', 'data-gp-close': true }, 'Close'));
+		form.reset(); rest.forEach((x) => { x.hidden = true; });
+		dlg.append(box); dlg.setAttribute('aria-labelledby', id); box.focus();
+		dlg.addEventListener('close', () => { box.remove(); rest.forEach((x) => { x.hidden = false; }); dlg.setAttribute('aria-labelledby', label); }, { once: true });
 	};
 	wire($('#gp-submit-form'), 'submit', thanks('Thank you', (r) => 'Your listing is waiting for review.' + (r.mailed ? ' We sent you an email with a link to confirm your address and edit the listing.' : '')));
 	wire($('#gp-opp-form'), 'opportunity', thanks('Thank you', 'Your post is waiting for review.'));
