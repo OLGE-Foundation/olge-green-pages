@@ -1,6 +1,7 @@
 // Checks the directory end to end in a browser.
 // Needs a test WordPress with the plugin, a test database and mail written to MAIL_LOG (one JSON object per line).
 // BASE=http://localhost:8088 PAGE=/green-pages-preview/ node e2e.js   (PART=layout checks the page widths instead)
+// The flow part needs both tabs switched on in Green Pages > Settings.
 const { chromium } = require('playwright');
 const fs = require('fs');
 const BASE = process.env.BASE || 'http://localhost:8088';

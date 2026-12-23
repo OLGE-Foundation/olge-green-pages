@@ -387,5 +387,5 @@
 	apply({ keepUrl: true });
 	if (Object.values(F).some((s) => s.value)) { $('#gp-selects').classList.add('is-open'); }
 	const h = location.hash.slice(1);
-	if (build[h]) { tab(h); }
+	if (build[h] && $('#gp-tab-' + h)) { tab(h); }
 })();

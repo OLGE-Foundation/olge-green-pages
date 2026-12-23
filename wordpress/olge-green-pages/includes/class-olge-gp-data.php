@@ -27,6 +27,9 @@ class OLGE_GP_Data {
 				'notify'       => get_option( 'admin_email' ),
 				'finder'       => 1,
 				'finder_limit' => 5,
+				'show_opps'    => 0,
+				'show_cases'   => 0,
+				'band_image'   => '',
 			)
 		);
 	}

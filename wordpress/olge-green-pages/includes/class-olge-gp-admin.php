@@ -138,6 +138,8 @@ class OLGE_GP_Admin {
 				$s['notify']       = sanitize_email( wp_unslash( $_POST['notify'] ?? '' ) );
 				$s['preview']      = empty( $_POST['preview'] ) ? 0 : 1;
 				$s['finder']       = empty( $_POST['finder'] ) ? 0 : 1;
+				$s['show_opps']    = empty( $_POST['show_opps'] ) ? 0 : 1;
+				$s['show_cases']   = empty( $_POST['show_cases'] ) ? 0 : 1;
 				$s['finder_limit'] = max( 1, min( 20, (int) ( $_POST['finder_limit'] ?? 5 ) ) );
 				$s['page_id']      = (int) ( $_POST['page_id'] ?? 0 );
 				update_option( OLGE_GP_Data::OPTION, $s, false );
@@ -312,6 +314,7 @@ class OLGE_GP_Admin {
 		?>
 		<table class="form-table">
 			<tr><th><label for="gp-page">Directory page</label></th><td><?php wp_dropdown_pages( array( 'name' => 'page_id', 'id' => 'gp-page', 'selected' => (int) $s['page_id'], 'show_option_none' => 'Choose a page', 'post_status' => array( 'publish', 'private', 'draft' ) ) ); ?><p class="description">The page that holds the shortcode [olge_green_pages].</p></td></tr>
+			<tr><th>Tabs</th><td><label><input type="checkbox" name="show_opps" value="1" <?php checked( $s['show_opps'], 1 ); ?>> Show Events and opportunities</label><br><label><input type="checkbox" name="show_cases" value="1" <?php checked( $s['show_cases'], 1 ); ?>> Show Case studies</label></td></tr>
 			<tr><th>Preview</th><td><label><input type="checkbox" name="preview" value="1" <?php checked( $s['preview'], 1 ); ?>> Ask search engines not to list the directory and its listing pages</label></td></tr>
 			<tr><th><label for="gp-notify">Send alerts to</label></th><td><input id="gp-notify" type="email" class="regular-text" name="notify" value="<?php echo esc_attr( $s['notify'] ); ?>"><p class="description">New submissions, owner edits and opportunities.</p></td></tr>
 			<tr><th>Daily finder</th><td><label><input type="checkbox" name="finder" value="1" <?php checked( $s['finder'], 1 ); ?>> Look for new organisations every day</label><br><label>Add at most <input type="number" name="finder_limit" min="1" max="20" value="<?php echo (int) $s['finder_limit']; ?>"> a day</label></td></tr>

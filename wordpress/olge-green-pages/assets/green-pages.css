@@ -145,6 +145,10 @@
 .gp.gp-single{padding-top:0}
 .gp .gp-band{background:var(--gp-deep);box-shadow:0 0 0 100vmax var(--gp-deep);clip-path:inset(0 -100vmax);padding:var(--gp-header,170px) 0 84px;margin-bottom:-60px}
 .gp .gp-band a{color:#fff;font-weight:600}
+.gp .gp-band[style]{position:relative;background:none;box-shadow:none;clip-path:none}
+.gp-band[style]::before{content:"";position:absolute;z-index:-1;inset:0 auto 0 50%;width:100vw;transform:translateX(-50%);background:linear-gradient(rgba(0,0,0,.48),rgba(0,0,0,.48)),var(--gp-band) center/cover,var(--gp-deep)}
+.gp-single{isolation:isolate}
+body.gp-page{overflow-x:clip}
 .gp-single>:not(.gp-band){position:relative}
 .gp-single-grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
 .gp-single aside{display:flex;flex-direction:column;gap:20px}

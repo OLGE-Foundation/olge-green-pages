@@ -154,7 +154,7 @@ class OLGE_GP_Public {
 			2
 		);
 		get_header();
-		echo '<main class="gp gp-single"><p class="gp-band"><a href="' . esc_url( OLGE_GP_Data::directory_url() ) . '">&larr; All listings</a></p>';
+		echo '<main class="gp gp-single"><p class="gp-band"' . self::band_style() . '><a href="' . esc_url( OLGE_GP_Data::directory_url() ) . '">&larr; All listings</a></p>';
 		$edit ? self::edit_page() : self::listing_page( self::$listing );
 		echo '</main>';
 		get_footer();
@@ -201,6 +201,12 @@ class OLGE_GP_Public {
 
 	private static function place( array $l ): string {
 		return implode( ', ', array_unique( array_filter( array( $l['city'], $l['country'] ) ) ) );
+	}
+
+	/** The photo behind the menu on listing pages, when one is set. */
+	private static function band_style(): string {
+		$img = OLGE_GP_Data::settings()['band_image'];
+		return $img ? ' style="--gp-band:url(' . esc_url( $img ) . ')"' : '';
 	}
 
 	private static function listing_page( array $l ): void {
@@ -348,7 +354,8 @@ class OLGE_GP_Public {
 	// Directory ----------------------------------------------------------------
 
 	public static function directory(): string {
-		$d = OLGE_GP_Data::directory();
+		$d   = OLGE_GP_Data::directory();
+		$set = OLGE_GP_Data::settings();
 		$o = fn( $list, $all ) => '<option value="">' . esc_html( $all ) . '</option>' . implode( '', array_map( fn( $x ) => '<option>' . esc_html( $x ) . '</option>', $list ) );
 		$countries = array_unique( array_column( $d['listings'], 'country' ) );
 		sort( $countries );
@@ -359,7 +366,7 @@ class OLGE_GP_Public {
 				'listings'      => $d['listings'],
 				'categories'    => $d['categories'],
 				'sdgs'          => $d['sdgs'],
-				'opportunities' => $d['opportunities'],
+				'opportunities' => $set['show_opps'] ? $d['opportunities'] : array(),
 			)
 		);
 		?>
@@ -367,8 +374,12 @@ class OLGE_GP_Public {
 			<div class="gp-tabs" role="tablist" aria-label="Green Pages">
 				<button type="button" role="tab" id="gp-tab-directory" aria-controls="gp-directory" aria-selected="true">Directory</button>
 				<button type="button" role="tab" id="gp-tab-connections" aria-controls="gp-connections" aria-selected="false" tabindex="-1">Connections</button>
+				<?php if ( $set['show_opps'] ) : ?>
 				<button type="button" role="tab" id="gp-tab-opportunities" aria-controls="gp-opportunities" aria-selected="false" tabindex="-1">Events and opportunities</button>
+				<?php endif; ?>
+				<?php if ( $set['show_cases'] ) : ?>
 				<button type="button" role="tab" id="gp-tab-cases" aria-controls="gp-cases" aria-selected="false" tabindex="-1">Case studies</button>
+				<?php endif; ?>
 			</div>
 
 			<section id="gp-directory" role="tabpanel" aria-labelledby="gp-tab-directory">
@@ -431,8 +442,12 @@ class OLGE_GP_Public {
 			</section>
 
 			<section id="gp-connections" role="tabpanel" aria-labelledby="gp-tab-connections" hidden></section>
+			<?php if ( $set['show_opps'] ) : ?>
 			<section id="gp-opportunities" role="tabpanel" aria-labelledby="gp-tab-opportunities" hidden></section>
+			<?php endif; ?>
+			<?php if ( $set['show_cases'] ) : ?>
 			<section id="gp-cases" role="tabpanel" aria-labelledby="gp-tab-cases" hidden></section>
+			<?php endif; ?>
 
 			<div class="gp-comparebar" id="gp-comparebar" hidden><span></span><button type="button" class="gp-btn" id="gp-compare-open">Compare</button><button type="button" class="gp-textbtn" id="gp-compare-clear">Clear</button></div>
 			<dialog id="gp-compare" class="gp-dialog gp-wide-dialog" aria-labelledby="gp-compare-h"><button type="button" class="gp-x" data-gp-close aria-label="Close">&times;</button><h2 id="gp-compare-h">Compare organisations</h2><div class="gp-tablewrap" tabindex="0"></div></dialog>
@@ -450,6 +465,7 @@ class OLGE_GP_Public {
 				</form>
 			</dialog>
 
+			<?php if ( $set['show_opps'] ) : ?>
 			<dialog id="gp-opp" class="gp-dialog" aria-labelledby="gp-opp-h">
 				<button type="button" class="gp-x" data-gp-close aria-label="Close">&times;</button>
 				<h2 id="gp-opp-h">Post an event or opportunity</h2>
@@ -470,6 +486,7 @@ class OLGE_GP_Public {
 					<button class="gp-btn" type="submit">Send for review</button>
 				</form>
 			</dialog>
+			<?php endif; ?>
 			<?php self::contributors(); ?>
 		</div>
 		<?php

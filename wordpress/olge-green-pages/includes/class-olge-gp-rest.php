@@ -159,6 +159,9 @@ class OLGE_GP_Rest {
 	}
 
 	public static function opportunity( WP_REST_Request $q ): WP_REST_Response {
+		if ( ! OLGE_GP_Data::settings()['show_opps'] ) {
+			return new WP_REST_Response( array( 'message' => 'Posting is not open at the moment.' ), 404 );
+		}
 		$in = $q->get_body_params();
 		if ( ! empty( $in['website_confirm'] ) ) {
 			return self::reply( array( 'ok' => true ) );

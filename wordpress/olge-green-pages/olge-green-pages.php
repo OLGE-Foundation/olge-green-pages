@@ -2,7 +2,7 @@
 /**
  * Plugin Name: OLGE Green Pages
  * Description: The Green Pages sustainability directory, built into the site. Use the shortcode [olge_green_pages].
- * Version: 2.0.1
+ * Version: 2.1.0
  * Requires PHP: 8.0
  * Author: OLGE Foundation
  * License: GPL-2.0-or-later
@@ -10,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'OLGE_GP_VERSION', '2.0.1' );
+define( 'OLGE_GP_VERSION', '2.1.0' );
 define( 'OLGE_GP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'OLGE_GP_URL', plugin_dir_url( __FILE__ ) );
 
