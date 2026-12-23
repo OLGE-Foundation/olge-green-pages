@@ -21,7 +21,7 @@ class OLGE_GP_Public {
 	public static function routes(): void {
 		add_rewrite_rule( '^listing/([a-z0-9-]+)/?$', 'index.php?gp_listing=$matches[1]', 'top' );
 		add_rewrite_rule( '^listing-edit/?$', 'index.php?gp_edit=1', 'top' );
-		add_rewrite_rule( '^green-pages-sitemap\.xml$', 'index.php?gp_sitemap=1', 'top' );
+		add_rewrite_rule( '^green-pages-listings\.xml$', 'index.php?gp_sitemap=1', 'top' );
 	}
 
 	private static function is_ours(): bool {
@@ -50,7 +50,7 @@ class OLGE_GP_Public {
 		if ( OLGE_GP_Data::settings()['preview'] ) {
 			return $xml;
 		}
-		return $xml . '<sitemap><loc>' . esc_url( home_url( '/green-pages-sitemap.xml' ) ) . '</loc></sitemap>';
+		return $xml . '<sitemap><loc>' . esc_url( home_url( '/green-pages-listings.xml' ) ) . '</loc></sitemap>';
 	}
 
 	public static function assets(): void {
