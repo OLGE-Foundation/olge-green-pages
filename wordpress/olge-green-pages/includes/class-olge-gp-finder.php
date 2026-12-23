@@ -141,7 +141,7 @@ class OLGE_GP_Finder {
 			$ref     = basename( $g( 'o' ) );
 			$host    = preg_replace( '~^www\.~', '', strtolower( (string) wp_parse_url( $g( 'w' ), PHP_URL_HOST ) ) );
 			$country = $alias[ $g( 'country' ) ] ?? $g( 'country' );
-			if ( ! $host || isset( $have[ $host ] ) || isset( $have[ $ref ] ) || isset( $pool[ $ref ] ) || ! isset( $countries[ $country ] ) || strlen( $g( 'desc' ) ) < 12 ) {
+			if ( ! $host || isset( $have[ $host ] ) || isset( $have[ $ref ] ) || isset( $pool[ $ref ] ) || ! isset( $countries[ $country ] ) || strlen( $g( 'desc' ) ) < 35 ) {
 				continue;
 			}
 			$at           = preg_match( '~Point\((-?[\d.]+) (-?[\d.]+)\)~', $g( 'coord' ), $m ) ? array( (float) $m[2], (float) $m[1] ) : array( $countries[ $country ][1], $countries[ $country ][2] );
