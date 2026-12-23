@@ -154,7 +154,7 @@ class OLGE_GP_Public {
 			2
 		);
 		get_header();
-		echo '<main class="gp gp-single"><p class="gp-band"' . self::band_style() . '><a href="' . esc_url( OLGE_GP_Data::directory_url() ) . '">&larr; All listings</a></p>';
+		echo '<main class="gp gp-single"><div class="gp-band"' . self::band_style() . '></div><p class="gp-back"><a href="' . esc_url( OLGE_GP_Data::directory_url() ) . '">&larr; All listings</a></p>';
 		$edit ? self::edit_page() : self::listing_page( self::$listing );
 		echo '</main>';
 		get_footer();
