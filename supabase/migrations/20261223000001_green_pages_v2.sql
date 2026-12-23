@@ -353,5 +353,5 @@ begin
   return gp.dispatch(p_action, coalesce(p_data, '{}'));
 end $$;
 
-revoke all on function public.gp_api(text, text, jsonb) from public;
+revoke all on function public.gp_api(text, text, jsonb) from public, authenticated;
 grant execute on function public.gp_api(text, text, jsonb) to anon;
